@@ -10,7 +10,7 @@ Canadastations <- stations() %>%
 Canadastationssf <- st_as_sf(Canadastations, coords = c("lon", "lat"), crs = 4269)
 
 # load BCR shapefile
-BCRboundaries <- read_sf("bcr_terrestrial_shape/BCR_Terrestrial/BCR_Terrestrial_master.shp")
+BCRboundaries <- read_sf("data/bcr_terrestrial_shape/BCR_Terrestrial/BCR_Terrestrial_master.shp")
 plot(BCRboundaries["BCR"])
 
 # filter to BCR 4 and 14
