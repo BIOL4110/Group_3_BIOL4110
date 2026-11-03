@@ -51,21 +51,3 @@ BCRtemps <- temp_means_BCR %>%
   summarise(mean_temp = mean(mean_temp, na.rm = T),
             mean_max_temp = mean(mean_max_temp, na.rm = T),
             mean_min_temp = mean(mean_min_temp, na.rm = T))
-
-
-
-## load in data, change name
-morph.data <- IBP_MAPS_data_exploration_temporal_results
-
-
-## select for only productivity, species, year, BCR, N
-library(dplyr)
-productivity <- morph.data |> select("BCR", 
-                                     "Year", 
-                                     "CommonName", 
-                                     "ScientificName",
-                                     "SPEC", 
-                                     "N_individuals", 
-                                     starts_with("ri")) %>%
-  rename_with(~ gsub("ri", "productivity", .x, fixed = T))
-
