@@ -13,3 +13,6 @@ productivity <- morph.data |> select("BCR",
                                      starts_with("ri")) %>%
   rename_with(~ gsub("ri", "productivity", .x, fixed = T))
 
+cleandata <- productivity %>%
+  filter(BCR == 4 | BCR == 14) %>%
+  left_join(BCRtemps, productivity, by = c("BCR", "Year" = "year"))
