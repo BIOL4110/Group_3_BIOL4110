@@ -10,5 +10,6 @@ productivity <- morph.data |> select("BCR",
                                      "ScientificName",
                                      "SPEC", 
                                      "N_individuals", 
-                                     starts_with("ri"))
+                                     starts_with("ri")) %>%
+  rename_with(~ gsub("ri", "productivity", .x, fixed = T))
 
