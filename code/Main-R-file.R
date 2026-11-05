@@ -13,6 +13,8 @@ productivity <- morph.data |> select("BCR",
                                      starts_with("ri")) %>%
   rename_with(~ gsub("ri", "productivity", .x, fixed = T))
 
-cleandata <- productivity %>%
+processed_data <- productivity %>%
   filter(BCR == 4 | BCR == 14) %>%
   left_join(BCRtemps, productivity, by = c("BCR", "Year" = "year"))
+
+write.csv(processed_data, file = "processed_data.csv")
