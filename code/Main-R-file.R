@@ -1,5 +1,7 @@
-## load in data, change name
+## load in data
 morph.data <- read.csv("data/raw/MAPS_explorer_results_2026-10-20 13-19-34/IBP-MAPS-data-exploration-temporal_results.csv")
+# load table with BCR names so that we can join them later
+BCRnames <- read.csv("data/raw/MAPS_explorer_results_2026-10-20 13-19-34/IBP-MAPS-data-exploration-results.csv")
 
 ## select for only productivity, species, year, BCR, N
 library(dplyr)
@@ -11,7 +13,10 @@ productivity <- morph.data %>%
 processed_data <- productivity %>%
   filter(BCR == 4 | BCR == 14) %>%
   left_join(BCRtemps, productivity, by = c("BCR", "Year" = "year")) %>%
-  na.omit()
+  na.omit() %>%
+  left_join(BCRnames[1:2], warbler, by = "BCR") %>%
+  mutate(BCR = as.character(BCR)) %>%
+  relocate(BCR_name, .after = BCR)
 
 # save to disk
 write.csv(processed_data, file = "data/clean/processed_data.csv", row.names = F)
