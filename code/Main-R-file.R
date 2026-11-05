@@ -13,10 +13,15 @@ productivity <- morph.data %>%
 processed_data <- productivity %>%
   filter(BCR == 4 | BCR == 14) %>%
   left_join(BCRtemps, productivity, by = c("BCR", "Year" = "year")) %>%
-  na.omit() %>%
-  left_join(BCRnames[1:2], warbler, by = "BCR") %>%
+  na.omit() %>% # remove NA
+  left_join(BCRnames[1:2], warbler, by = "BCR") %>% #add BCR names
   mutate(BCR = as.character(BCR)) %>%
-  relocate(BCR_name, .after = BCR)
+  relocate(BCR_name, .after = BCR) %>%
+  group_by(BCR) %>% #add year over year changes in temperature column
+  mutate(delta_t = mean_temp - lag(mean_temp),
+         delta_tmin = mean_min_temp - lag(mean_min_temp),
+         delta_tmax = mean_max_temp - lag(mean_max_temp),
+         delta_productivity = productivity.med - lag(productivity.med))
 
 # save to disk
 write.csv(processed_data, file = "data/clean/processed_data.csv", row.names = F)
