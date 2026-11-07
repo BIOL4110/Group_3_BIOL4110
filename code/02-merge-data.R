@@ -1,7 +1,7 @@
 ## load in data
-morph.data <- read.csv("data/raw/MAPS_explorer_results_2026-10-20 13-19-34/IBP-MAPS-data-exploration-temporal_results.csv")
+morph.data <- read.csv("data/raw/IBP-MAPS-data-exploration-temporal_results.csv")
 # load table with BCR names so that we can join them later
-BCRnames <- read.csv("data/raw/MAPS_explorer_results_2026-10-20 13-19-34/IBP-MAPS-data-exploration-results.csv")
+BCRnames <- read.csv("data/raw/IBP-MAPS-data-exploration-results.csv")
 
 ## select for only productivity, species, year, BCR, N
 library(dplyr)
