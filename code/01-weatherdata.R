@@ -4,6 +4,8 @@ library(weathercan)
 library(mapview)
 library(tidync)
 library(ecmwfr)
+library(tidyverse)
+library(data.table)
 
 # SET API KEY FIRST
 # create ECMWF account https://cds.climate.copernicus.eu/
@@ -31,17 +33,65 @@ tidync("data/raw/ERA5data.nc")
 
 ERA5 <- hyper_tibble("data/raw/ERA5data.nc")
 
+ERA5DT <- setDT(ERA5)
+
+ERA51x1 <- ERA5 %>%
+  mutate(longitude = floor(longitude),
+         latitude = floor(latitude)) %>%
+  group_by(longitude, latitude, valid_time) %>%
+  summarise(t2m = mean(t2m))
+
 # convert stations to shapefile
 ERA5sf <- st_as_sf(ERA5, coords = c("longitude", "latitude"), crs = 4269)
+ERA5sf <- st_as_sf(ERA51x1, coords = c("longitude", "latitude"), crs = 4269)
+
 
 # load BCR shapefile
 BCRboundaries <- read_sf("data/raw/BCR_Terrestrial/BCR_Terrestrial_master.shp")
 plot(BCRboundaries["BCR"])
+ 
 
-# filtering to BCRs where yellow rumped warblers are present
-BCR_warbler <- BCRboundaries %>%
-  filter(BCR %in% c(4, 5, 6, 9, 10, 14, 15, 16, 32))
-plot(BCR_warbler["BCR"])
+# filtering to BCRs where yellow rumped warblers are present and subsetting
+# creating bounding box for each subset
+BCR_warbler_bbox <- BCRboundaries %>%
+  filter(BCR %in% c(4, 5, 6, 9, 10, 14, 15, 16, 32)) %>%
+  split(.$BCR) %>%
+  imap(~st_bbox(.x))
+
+# bringing each bounding box into R environment
+list2env(BCR_warbler_bbox, envir = .GlobalEnv)
+
+# converting list of bounds to matrix
+bboxmtx <- list2DF(BCR_warbler_bbox)
+
+rownames(bboxmtx) <- c("xmin", "ymin", "xmax", "ymax")
+
+# transposing bboxmtx so that xmin, ymin, etc are columns
+bboxmtx <- t(bboxmtx)
+
+# convert to data.frame
+bboxdf <- as.data.frame(bboxmtx)
+
+# convert to data.table
+ERA51x1DT <- setDT(ERA51x1)
+
+# convert to sf
+ERA51x1sf <- st_as_sf(ERA51x1, coords = c("longitude", "latitude"), crs = 4269)
+
+
+BCRlist <- c(4, 5, 6, 9, 10, 14, 15, 16, 32)
+
+for (i in 1:nrow(bboxdf)) {
+  bounds <- st_bbox(c(xmin = bboxdf$xmin[i], ymin = bboxdf$ymin[i], xmax = bboxdf$xmax[i], ymax = bboxdf$ymax[i]))
+  
+  cropped <- st_crop(ERA51x1sf, bounds)
+  
+  assign(paste0("BCR_", BCRlist[i]), cropped)
+  
+}
+
+
+
 
 # ERA5 data intersecting with BCRs
 tempdata <- st_intersection(ERA5sf, BCR_warbler)
