@@ -6,6 +6,7 @@ library(tidync)
 library(ecmwfr)
 library(tidyverse)
 library(data.table)
+library(terra)
 
 # SET API KEY FIRST
 # create ECMWF account https://cds.climate.copernicus.eu/
@@ -43,13 +44,13 @@ ERA51x1 <- ERA5 %>%
 
 # convert stations to shapefile
 ERA5sf <- st_as_sf(ERA5, coords = c("longitude", "latitude"), crs = 4269)
-ERA5sf <- st_as_sf(ERA51x1, coords = c("longitude", "latitude"), crs = 4269)
 
 
 # load BCR shapefile
 BCRboundaries <- read_sf("data/raw/BCR_Terrestrial/BCR_Terrestrial_master.shp")
 plot(BCRboundaries["BCR"])
  
+################# attempts at using sf ----
 
 # filtering to BCRs where yellow rumped warblers are present and subsetting
 # creating bounding box for each subset
@@ -84,40 +85,80 @@ BCRlist <- c(4, 5, 6, 9, 10, 14, 15, 16, 32)
 for (i in 1:nrow(bboxdf)) {
   bounds <- st_bbox(c(xmin = bboxdf$xmin[i], ymin = bboxdf$ymin[i], xmax = bboxdf$xmax[i], ymax = bboxdf$ymax[i]))
   
-  cropped <- st_crop(ERA51x1sf, bounds)
+  cropped <- st_crop(ERA5sf, bounds)
   
   assign(paste0("BCR_", BCRlist[i]), cropped)
   
 }
 
-
-
-
 # ERA5 data intersecting with BCRs
-tempdata <- st_intersection(ERA5sf, BCR_warbler)
-mapview(BCRboundaries4_14)+
-  mapview(stations) +
-  mapview(Canadastationssf)
+BCRnames <- paste0("BCR_", BCRlist)
 
-# creating summary of each station by year
-summary <- weathercan_data %>%
-  group_by(station_id, year, station_name, prov, lat, lon) %>%
-  summarise(spring_temp = mean(mean_temp, na.rm = T))
+# creating shapefile for each BCR
+BCR_warbler <- BCRboundaries %>%
+  filter(BCR %in% c(4, 5, 6, 9, 10, 14, 15, 16, 32)) %>%
+  split(.$BCR)
 
-# creating summary for each year
-temp_means <- weathercan_data %>%
-  group_by(year, station_id, prov, lat, lon) %>%
-  summarise(mean_temp = mean(mean_temp, na.rm = T),
-            mean_max_temp = mean(mean_max_temp, na.rm = T),
-            mean_min_temp = mean(mean_min_temp, na.rm = T))
+# bringing each shapefile into R environment also overwriting bounding boxes cause theyre no longer needed
+list2env(BCR_warbler, envir = .GlobalEnv)
 
-# joining table with information about BCR to temp_means
-temp_means_BCR <- temp_means %>%
-  left_join(stations, temp_means, by = "station_id")
+for (i in BCRlist) {
+  bcrname <- paste0("BCR_", i)
+  sfname <- paste0(i)
+  
+  BCRsf <- st_intersection(get(print(bcrname)), get(print(sfname)))
+  
+  assign(paste0("ERA5_BCR_", i), BCRsf)
+  
+}
 
-# summary of temps for BCR by year
-BCRtemps <- temp_means_BCR %>%
-  group_by(year, BCR) %>%
-  summarise(mean_temp = mean(mean_temp, na.rm = T),
-            mean_max_temp = mean(mean_max_temp, na.rm = T),
-            mean_min_temp = mean(mean_min_temp, na.rm = T))
+################## Using terra ----
+
+# filter to only BCRs with yellow rumped warblers present
+warblerBCRboundaries <- BCRboundaries %>%
+  filter(BCR %in% c(4, 5, 6, 9, 10, 14, 15, 16, 32))
+
+# convert ERA5 data and BCR boundaries to SpatVector class objects for terra
+ERA5BCRterra <- vect(ERA5, geom = c("longitude", "latitude"), crs = st_crs(ERA5sf)$wkt)
+BCRterra <- vect(warblerBCRboundaries)
+
+# extract values for each point
+terradata <- extract(BCRterra, ERA5BCRterra)
+
+# create id column for merging
+ERA5$id.y <- 1:nrow(ERA5)
+
+# merging 
+terramerged <- merge(ERA5, terradata, by = "id.y")
+
+# filtering out points outside of warblerBCRboundaries
+terradatafinal <- terramerged %>%
+  filter(!is.na(BCR))
+
+# converting to sf
+terrasf <- st_as_sf(terradatafinal, coords = c("longitude", "latitude"), crs = 4269)
+
+# testing that everythings correct with subset of data
+terratest5 <- terradatafinal %>%
+  sample_frac(0.002) %>%
+  filter(BCR == 32)
+
+terrasftest5 <- st_as_sf(terratest5, coords = c("longitude", "latitude"), crs = 4269)
+
+mapview(terrasftest5["t2m"]) +
+  mapview(warblerBCRboundaries["BCR"])
+
+# separating year month and day from valid_time
+terradatafinal <- terradatafinal %>%
+  separate(valid_time, into = c("Year", "Month", "Day"), sep = "-", remove = F)
+
+# saving to disk
+write.csv(terradatafinal, file = "data/raw/processedERA5data.csv", row.names = F)
+
+# creating summary for each year and BCR
+summary <- terradatafinal %>%
+  group_by(Year, BCR, BCRNAME) %>%
+  summarise(mean_temp = mean(t2m, na.rm = T))
+
+# saving summary to disk
+write.csv(summary, file = "data/clean/ERA5summary.csv", row.names = F)
