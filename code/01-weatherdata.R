@@ -18,7 +18,7 @@ request <- list(
   product_type = "monthly_averaged_reanalysis",
   variable = "2m_temperature",
   year = 1992:2018,
-  month = c("04", "05", "06", "07", "08"),
+  month = c("05", "06", "07", "08"),
   time = "00:00",
   data_format = "netcdf",
   download_format = "unarchived", # "zip" or "unarchived"
