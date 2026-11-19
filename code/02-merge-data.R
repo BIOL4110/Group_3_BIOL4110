@@ -7,6 +7,8 @@ productivity <- morph.data %>%
   select("BCR","Year", "CommonName", "ScientificName", "SPEC", "N_individuals", starts_with("ri")) %>%
   rename_with(~ gsub("ri", "productivity", .x, fixed = T))
 
+write.csv(productivity, file = "data/clean/YRWAproductivity.csv", row.names = F)
+
 # load BCR temperature mean data
 BCRtemps <- read.csv("data/clean/ERA5summary.csv")
 
