@@ -29,6 +29,7 @@ delta_t_glm <- glm(productivity.med ~ delta_t + BCRNAME + Year, family = Gamma(l
 tidy(delta_t_glm, conf.int = T)
 plot(delta_t_glm)
 
+# https://journal.r-project.org/articles/RJ-2017-046/index.html
 visreg(delta_t_glm, "delta_t", by = "BCRNAME", scale = "response", overlay = T)
 visreg(delta_t_mdl, "delta_t", by = "BCRNAME", scale = "response", overlay = T)
 
