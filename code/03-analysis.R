@@ -4,6 +4,7 @@ library(dplyr)
 library(tidyverse)
 library(broom)
 library(stringr)
+library(visreg)
 
 data <- read.csv("data/clean/processed_data.csv")
 
@@ -11,39 +12,26 @@ data <- data %>%
   mutate(BCR = as.character(BCR))
 
 delta_t_mdl <- lm(productivity.med ~ delta_t + BCRNAME + Year, data)
-delta_t_mdl2 <- lm(productivity.med ~ delta_t * BCRNAME + Year, data)
+summary(delta_t_mdl)
+tidy(delta_t_mdl, conf.int = T)
+glance(delta_t_mdl)
+plot(delta_t_mdl)
+
 temp_mdl <- lm(productivity.med ~ mean_temp + BCRNAME + Year, data)
-
-
-AIC(delta_t_mdl2, delta_t_mdl, delta_t_productivity_mdl, temp_mdl)
-
-delta_t_productivity_mdl <- lm(delta_productivity ~ delta_t + BCRNAME + Year, data)
-
-
 summary(temp_mdl)
 
-summary(delta_t_mdl)
-tidy(delta_t_mdl)
-tidy(delta_t_mdl, conf.int = T)
-augment <- augment(delta_t_mdl)
-glance(delta_t_mdl)
-coef(delta_t_mdl)
 
-summary(delta_t_mdl2)
-
+delta_t_productivity_mdl <- lm(delta_productivity ~ delta_t + BCRNAME + Year, data)
 summary(delta_t_productivity_mdl)
 
 
+delta_t_glm <- glm(productivity.med ~ delta_t + BCRNAME + Year, family = Gamma(link = log), data)
+tidy(delta_t_glm, conf.int = T)
+plot(delta_t_glm)
 
-# delta t vs delta productivity facet wrap
-data %>%
-  ggplot(aes(delta_t, delta_productivity))+
-  geom_point() +
-  geom_smooth(method = lm) +
-  geom_hline(aes(yintercept = 0), linetype = 2) +
-  geom_vline(aes(xintercept = 0), linetype = 2) +
-  facet_wrap(~BCRNAME) +
-  theme_classic()
+visreg(delta_t_glm, "delta_t", by = "BCRNAME", scale = "response", overlay = T)
+visreg(delta_t_mdl, "delta_t", by = "BCRNAME", scale = "response", overlay = T)
+
 
 # delta t vs productivity facet wrap
 data %>%
@@ -53,18 +41,6 @@ data %>%
   geom_vline(aes(xintercept = 0), linetype = 2) +
   facet_wrap(~BCRNAME) +
   theme_classic()
-
-# delta t vs delta productivity
-data %>%
-  ggplot(aes(delta_t, delta_productivity))+
-  geom_point() +
-  geom_smooth(method = lm)
-
-# delta t vs productivity
-data %>%
-  ggplot(aes(delta_t, productivity.med))+
-  geom_point() +
-  geom_smooth(method = lm)
 
 data %>%
   ggplot(aes(Year, productivity.med)) +
