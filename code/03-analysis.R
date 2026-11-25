@@ -6,7 +6,6 @@ library(broom)
 library(stringr)
 library(visreg)
 library(patchwork)
-library(ggh4x)
 library(sf)
 
 # load data
@@ -48,28 +47,30 @@ ggsave(filename = "BCRmap.jpg", plot = BCR_map, path = "output/figures/", width 
 
 
 
-# plotting data ----
+######## plotting data ----
 
-# change BCR to character instead of numeric and BCRNAME to title case
+# change BCR to character instead of numeric, BCRNAME to title case and appending BCR # to BCRNAME
 data <- data %>%
   mutate(BCR = as.character(BCR),
          BCRNAME = paste0(str_to_title(BCRNAME), " (BCR ", BCR, ")"))
 
-# fitting linear model for H1 and H2
-delta_t_mdl <- lm(productivity.med ~ delta_t + BCRNAME + Year, data)
-summary(delta_t_mdl)
-glance(delta_t_mdl)
-tidy(delta_t_mdl, conf.int = T)
-
-# fitting linear model for H3
-temp_mdl <- lm(productivity.med ~ mean_temp_C + BCRNAME + Year, data)
-summary(temp_mdl)
-
 # fitting gamma glm with log link for H1 and H2 because productivity cannot be <0
 delta_t_glm <- glm(productivity.med ~ delta_t + BCRNAME + Year, family = Gamma(link = log), data)
 summary(delta_t_glm)
-glance(delta_t_glm)
+
 tidy(delta_t_glm, conf.int = T)
+
+deltat_table <- tidy(delta_t_glm, conf.int = T) %>%
+  select(term, estimate, p.value, conf.low, conf.high) %>%
+  mutate(estimate = as.numeric(exp(estimate)),
+         conf.low = as.numeric(exp(conf.low)),
+         conf.high = as.numeric(exp(conf.high))) %>%
+  rename(Slope = estimate,
+         "p-value" = p.value,
+         "5% confidence interval" = conf.low,
+         "95% confidence interval" = conf.high)
+
+write.csv(deltat_table, file = "output/tables/deltat_glm_output.csv", row.names = F)
 
 # fitting gamma glm with log link for H3 because productivity cannot be <0
 mean_temp_glm <- glm(productivity.med ~ mean_temp_C + BCRNAME + Year, family = Gamma(link = log), data)
@@ -77,8 +78,11 @@ summary(mean_temp_glm)
 glance(mean_temp_glm)
 tidy(mean_temp_glm, conf.int = T)
 
-# visreg plots
+write.csv(meantemp_table, file = "output/tables/meantemp_glm_output.csv", row.names = F)
+
+######## visreg plots
 # https://journal.r-project.org/articles/RJ-2017-046/index.html
+# delta_t glm plots ----
 # plot of delta_t_glm output for each BCR
 visreg_BCR_deltat_glm_plot <- visreg(delta_t_glm, "delta_t", by = "BCRNAME", scale = "response") +
   facet_wrap(~BCRNAME) +
@@ -112,31 +116,25 @@ glm_combined_deltat <- visreg_BCR_deltat_glm_plot + visreg_deltat_glm_plot + plo
 # save
 ggsave(filename = "combined_glm_deltat.jpg", plot = glm_combined_deltat, path = "output/figures/", width = 15, height = 12)
 
-# plot of delta_t_mdl output for each BCR
-visreg_BCR_deltat_plot <- visreg(delta_t_mdl, "delta_t", by = "BCRNAME", scale = "response") +
-  facet_wrap(~BCRNAME) +
-  labs(x = "Year over year change in temperature (°C)", y = "Median yearly productivity (juveniles/adult)") +
-  geom_point(size = 1) +
-  theme_bw()
-
-# save
-ggsave(filename = "lm_visreg_BCR_deltat.jpg", plot = visreg_BCR_deltat_plot, path = "output/figures/", width = 11, height = 8.5)
-
-# plot of overall delta_t_mdl output
-visreg_BCR_temp_plot <- visreg(mean_temp_glm, "mean_temp_C", by = "BCRNAME", scale = "response") +
+# mean_temp glm plots ----
+# plot of mean_temp_glm output for each BCR
+visreg_BCR_temp_glm_plot <- visreg(mean_temp_glm, "mean_temp_C", by = "BCRNAME", scale = "response") +
   facet_wrap(~BCRNAME, scales = "free_x") +
   labs(x = "Mean May-August temperature (°C)", y = "Median yearly productivity (juveniles/adult)") +
   geom_point(alpha = 0.25) +
   theme_bw()
 
 # save
-ggsave(filename = "glm_visreg_BCR_t.jpg", plot = visreg_BCR_deltat_plot, path = "output/figures/", width = 11, height = 8.5)
+ggsave(filename = "glm_visreg_BCR_t.jpg", plot = visreg_BCR_temp_glm_plot, path = "output/figures/", width = 11, height = 8.5)
 
-# plot of mean_temp_glm output for each BCR
-visreg_temp_plot <- visreg(mean_temp_glm, "mean_temp_C", scale = "response") +
+# plot of overall mean_temp_glm output
+visreg_temp_glm_plot <- visreg(mean_temp_glm, "mean_temp_C", scale = "response") +
   labs(x = "Mean May-August temperature (°C)", y = "Median yearly productivity (juveniles/adult)") +
   geom_point(alpha = 0.25) +
-  theme_classic()
+  theme_bw()
+
+# save
+ggsave(filename = "glm_visreg_t.jpg", plot = visreg_temp_glm_plot, path = "output/figures/", width = 11, height = 8.5)
 
 
 BCR_mean_temp_plot <- data %>%
