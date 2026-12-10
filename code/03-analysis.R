@@ -22,24 +22,41 @@ data <- data %>%
 
 # fitting gamma glm with log link for H1 and H2 because productivity cannot be <0
 delta_t_glm <- glm(productivity.med ~ delta_t + BCRNAME + Year, family = Gamma(link = log), data)
+
+# other models tested
 delta_t_glm1 <- glm(productivity.med ~ delta_t, family = Gamma(link = log), data)
 delta_t_glm2 <- glm(productivity.med ~ delta_t + BCRNAME, family = Gamma(link = log), data)
 delta_t_glm3 <- glm(productivity.med ~ delta_t + Year, family = Gamma(link = log), data)
 delta_t_glm4 <- glm(productivity.med ~ delta_t + BCRNAME + Year + productivity.sd, family = Gamma(link = log), data)
 
-deltat_AIC <- AIC(delta_t_glm,delta_t_glm1, delta_t_glm2, delta_t_glm3, delta_t_glm4)
-deltat_AIC$ΔAIC <- deltat_AIC$AIC - min(deltat_AIC$AIC)
-deltat_AIC <- rownames_to_column(deltat_AIC, var = "model")
-deltat_AIC <- deltat_AIC[-2]
+# list of models
+deltatmodels <- list(delta_t_glm,delta_t_glm1, delta_t_glm2, delta_t_glm3, delta_t_glm4)
 
+# extracting model formulas for table
+deltatformulas <- map(deltatmodels, formula) %>%
+  as.character()
+
+# creating AIC table for delta_t models
+deltat_AIC <- AIC(delta_t_glm,delta_t_glm1, delta_t_glm2, delta_t_glm3, delta_t_glm4) %>%
+  select(-df) %>%
+  rownames_to_column(var = "model") %>%
+  mutate(formula = deltatformulas,
+         ΔAIC = AIC - min(AIC)) %>%
+  relocate(formula, .after = model) %>%
+  arrange(ΔAIC)
+
+# saving
 write.csv(deltat_AIC, file = "output/tables/deltat_AIC.csv", row.names = F)
 
+# comparing model performance
 deltatcompare <- compare_performance(delta_t_glm,delta_t_glm1, delta_t_glm2, delta_t_glm3, delta_t_glm4, rank = T)
 
+# saving
 write.csv(deltatcompare, file = "output/tables/deltat_comparison.csv", row.names = F)
 
 summary(delta_t_glm)
 
+# tidy model output
 tidy(delta_t_glm, conf.int = T)
 
 deltat_table <- tidy(delta_t_glm, conf.int = T) %>%
@@ -47,7 +64,7 @@ deltat_table <- tidy(delta_t_glm, conf.int = T) %>%
   mutate(estimate = as.numeric(exp(estimate)),
          conf.low = as.numeric(exp(conf.low)),
          conf.high = as.numeric(exp(conf.high))) %>%
-  rename(Slope = estimate,
+  rename("exp(β)" = estimate,
          "p-value" = p.value,
          "5% confidence interval" = conf.low,
          "95% confidence interval" = conf.high)
@@ -56,36 +73,53 @@ write.csv(deltat_table, file = "output/tables/deltat_glm_output.csv", row.names 
 
 # fitting gamma glm with log link for H3 because productivity cannot be <0
 mean_temp_glm <- glm(productivity.med ~ mean_temp_C + BCRNAME + Year, family = Gamma(link = log), data)
+
+# other models tested
 mean_temp_glm1 <- glm(productivity.med ~ mean_temp_C, family = Gamma(link = log), data)
 mean_temp_glm2 <- glm(productivity.med ~ mean_temp_C + BCRNAME, family = Gamma(link = log), data)
 mean_temp_glm3 <- glm(productivity.med ~ mean_temp_C + Year, family = Gamma(link = log), data)
 mean_temp_glm4 <- glm(productivity.med ~ mean_temp_C + BCRNAME + Year + productivity.sd, family = Gamma(link = log), data)
 
-meantemp_AIC <- AIC(mean_temp_glm,mean_temp_glm1, mean_temp_glm2, mean_temp_glm3, mean_temp_glm4)
-meantemp_AIC$ΔAIC <- meantemp_AIC$AIC - min(meantemp_AIC$AIC)
-meantemp_AIC <- rownames_to_column(meantemp_AIC, var = "model")
-meantemp_AIC <- meantemp_AIC[-2]
+# list of models
+meantempmodels <- list(mean_temp_glm,mean_temp_glm1, mean_temp_glm2, mean_temp_glm3, mean_temp_glm4)
 
+# extracting model formulas for table
+meantempformulas <- map(meantempmodels, formula) %>%
+  as.character()
+
+# creating AIC table for mean_temp models
+meantemp_AIC <- AIC(mean_temp_glm,mean_temp_glm1, mean_temp_glm2, mean_temp_glm3, mean_temp_glm4) %>%
+  select(-df) %>%
+  rownames_to_column(var = "model") %>%
+  mutate(formula = meantempformulas,
+         ΔAIC = AIC - min(AIC)) %>%
+  relocate(formula, .after = model) %>%
+  arrange(ΔAIC)
+
+# saving
 write.csv(meantemp_AIC, file = "output/tables/mean_temp_AIC.csv", row.names = F)
 
+# comparing model performance
 meantemp_compare <- compare_performance(mean_temp_glm,mean_temp_glm1, mean_temp_glm2, mean_temp_glm3, mean_temp_glm4, rank = T)
 
+# saving
 write.csv(meantemp_compare, file = "output/tables/mean_temp_comparison.csv", row.names = F)
-
 
 summary(mean_temp_glm)
 tidy(mean_temp_glm, conf.int = T)
 
+# tidy model output
 mean_temp_table <- tidy(mean_temp_glm, conf.int = T) %>%
   select(term, estimate, p.value, conf.low, conf.high) %>%
   mutate(estimate = as.numeric(exp(estimate)),
          conf.low = as.numeric(exp(conf.low)),
          conf.high = as.numeric(exp(conf.high))) %>%
-  rename(Slope = estimate,
+  rename("exp(β)" = estimate,
          "p-value" = p.value,
          "5% confidence interval" = conf.low,
          "95% confidence interval" = conf.high)
 
+# saving
 write.csv(mean_temp_table, file = "output/tables/meantemp_glm_output.csv", row.names = F)
 
 # Plotting BCRs ----

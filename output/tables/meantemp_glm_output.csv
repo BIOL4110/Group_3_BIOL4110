@@ -1,4 +1,4 @@
-"term","Slope","p-value","5% confidence interval","95% confidence interval"
+"term","exp(β)","p-value","5% confidence interval","95% confidence interval"
 "(Intercept)",4.78146878074892e+21,2.1199068056953e-05,1867959940096.04,1.42114179594351e+31
 "mean_temp_C",1.37508389114924,1.04377879588181e-09,1.24279800946399,1.52035569391042
 "BCRNAMEBoreal Taiga Plains (BCR 6)",10.3342775691908,7.00341659075812e-21,6.57839124574586,16.2516949441074

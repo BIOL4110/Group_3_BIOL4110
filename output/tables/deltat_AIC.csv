@@ -1,6 +1,6 @@
-"model","AIC","ΔAIC"
-"delta_t_glm",-531.810730104736,0
-"delta_t_glm1",-343.001990289772,188.808739814964
-"delta_t_glm2",-526.167292937109,5.64343716762721
-"delta_t_glm3",-347.791263325768,184.019466778968
-"delta_t_glm4",-529.855997646532,1.95473245820392
+"model","formula","AIC","ΔAIC"
+"delta_t_glm","productivity.med ~ delta_t + BCRNAME + Year",-531.810730104736,0
+"delta_t_glm4","productivity.med ~ delta_t + BCRNAME + Year + productivity.sd",-529.855997646532,1.95473245820392
+"delta_t_glm2","productivity.med ~ delta_t + BCRNAME",-526.167292937109,5.64343716762721
+"delta_t_glm3","productivity.med ~ delta_t + Year",-347.791263325768,184.019466778968
+"delta_t_glm1","productivity.med ~ delta_t",-343.001990289772,188.808739814964
