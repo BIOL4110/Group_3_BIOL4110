@@ -1,6 +1,6 @@
-"model","formula","AIC","ΔAIC"
-"mean_temp_glm","productivity.med ~ mean_temp_C + BCRNAME + Year",-559.271066386633,0
-"mean_temp_glm4","productivity.med ~ mean_temp_C + BCRNAME + Year + productivity.sd",-557.359494168034,1.91157221859828
-"mean_temp_glm2","productivity.med ~ mean_temp_C + BCRNAME",-526.79094221374,32.4801241728924
-"mean_temp_glm3","productivity.med ~ mean_temp_C + Year",-363.355505002728,195.915561383904
-"mean_temp_glm1","productivity.med ~ mean_temp_C",-357.187803211849,202.083263174784
+model,formula,AIC,?AIC
+mean_temp_glm,productivity.med ~ mean_temp_C + BCRNAME + Year,-559.2710664,0
+mean_temp_glm4,productivity.med ~ mean_temp_C + BCRNAME + Year + productivity.sd,-557.3594942,1.911572219
+mean_temp_glm2,productivity.med ~ mean_temp_C + BCRNAME,-526.7909422,32.48012417
+mean_temp_glm3,productivity.med ~ mean_temp_C + Year,-363.355505,195.9155614
+mean_temp_glm1,productivity.med ~ mean_temp_C,-357.1878032,202.0832632
