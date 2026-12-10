@@ -31,7 +31,12 @@ deltat_AIC <- AIC(delta_t_glm,delta_t_glm1, delta_t_glm2, delta_t_glm3, delta_t_
 deltat_AIC$ΔAIC <- deltat_AIC$AIC - min(deltat_AIC$AIC)
 deltat_AIC <- rownames_to_column(deltat_AIC, var = "model")
 deltat_AIC <- deltat_AIC[-2]
+
+write.csv(deltat_AIC, file = "output/tables/deltat_AIC.csv", row.names = F)
+
 deltatcompare <- compare_performance(delta_t_glm,delta_t_glm1, delta_t_glm2, delta_t_glm3, delta_t_glm4, rank = T)
+
+write.csv(deltatcompare, file = "output/tables/deltat_comparison.csv", row.names = F)
 
 summary(delta_t_glm)
 
@@ -60,7 +65,12 @@ meantemp_AIC <- AIC(mean_temp_glm,mean_temp_glm1, mean_temp_glm2, mean_temp_glm3
 meantemp_AIC$ΔAIC <- meantemp_AIC$AIC - min(meantemp_AIC$AIC)
 meantemp_AIC <- rownames_to_column(meantemp_AIC, var = "model")
 meantemp_AIC <- meantemp_AIC[-2]
+
+write.csv(meantemp_AIC, file = "output/tables/mean_temp_AIC.csv", row.names = F)
+
 meantemp_compare <- compare_performance(mean_temp_glm,mean_temp_glm1, mean_temp_glm2, mean_temp_glm3, mean_temp_glm4, rank = T)
+
+write.csv(meantemp_compare, file = "output/tables/mean_temp_comparison.csv", row.names = F)
 
 
 summary(mean_temp_glm)
@@ -76,7 +86,7 @@ mean_temp_table <- tidy(mean_temp_glm, conf.int = T) %>%
          "5% confidence interval" = conf.low,
          "95% confidence interval" = conf.high)
 
-write.csv(meantemp_table, file = "output/tables/meantemp_glm_output.csv", row.names = F)
+write.csv(mean_temp_table, file = "output/tables/meantemp_glm_output.csv", row.names = F)
 
 # Plotting BCRs ----
 # load BCR shapefile
