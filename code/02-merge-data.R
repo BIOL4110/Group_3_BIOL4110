@@ -27,3 +27,6 @@ processed_data <- productivity %>%
 
 # save to disk
 write.csv(processed_data, file = "data/clean/processed_data.csv", row.names = F)
+
+# saving session info
+capture.output(sessionInfo(), file = "docs/02-session_info.txt")

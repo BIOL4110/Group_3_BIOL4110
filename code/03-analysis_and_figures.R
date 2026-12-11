@@ -252,3 +252,7 @@ temp_BCR2 <- data %>%
 
 ggsave(filename = "temp_BCR2.jpg", plot = temp_BCR2, path = "output/figures/", width = 11, height = 8.5)
 
+
+# saving session info
+capture.output(sessionInfo(), file = "docs/03-session_info.txt")
+

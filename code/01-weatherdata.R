@@ -94,3 +94,6 @@ summary <- terradatafinal %>%
 
 # saving summary to disk
 write.csv(summary, file = "data/clean/ERA5summary.csv", row.names = F)
+
+# saving session info
+capture.output(sessionInfo(), file = "docs/01-session_info.txt")
