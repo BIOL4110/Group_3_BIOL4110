@@ -58,7 +58,7 @@ write.csv(deltatcompare, file = "output/tables/deltat_comparison.csv", row.names
 deltat_check <- plot(check_model(delta_t_glm))
 
 # saving
-ggsave(filename = "deltat_check.jpg", plot = deltat_check, path = "output/figures/", width = 11, height = 8.5)
+ggsave(filename = "deltat_check.jpg", plot = deltat_check, path = "output/figures/", width = 11, height = 8.5, dpi = 600)
 
 # model summary
 summary(delta_t_glm)
@@ -115,7 +115,7 @@ write.csv(meantemp_compare, file = "output/tables/mean_temp_comparison.csv", row
 mean_temp_check <- plot(check_model(mean_temp_glm))
 
 # saving
-ggsave(filename = "mean_temp_check.jpg", plot = mean_temp_check, path = "output/figures/", width = 11, height = 8.5)
+ggsave(filename = "mean_temp_check.jpg", plot = mean_temp_check, path = "output/figures/", width = 11, height = 8.5, dpi = 600)
 
 # model summary
 summary(mean_temp_glm)
