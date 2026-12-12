@@ -22,21 +22,22 @@ to filtered ERA5 dataset too big for github.
 
 
 ### Packages needed: 
-library(sf)
-library(dplyr)
-library(mapview)
-library(tidync)
-library(ecmwfr)
-library(tidyverse)
-library(terra)
-library(ggplot2)
-library(ggtext)
-library(broom)
-library(stringr)
-library(visreg)
-library(patchwork)
-library(easystats)
-library(ggeffects)
+The following R packages are required the run the project scripts:
+- sf
+- dplyr
+- mapview
+- tidync
+- ecmwfr
+- tidyverse
+- terra
+- ggplot2
+- ggtext
+- broom
+- stringr
+- visreg
+- patchwork
+- easystats
+- ggeffects
 
 
 ### Scripts to run, in order: 
