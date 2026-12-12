@@ -1,8 +1,9 @@
 # Group_3_BIOL4110
 ## Repository for group 3's work
-## Group Members: Emma Bennett 1214633, Simon Fernandes 1211835, Sachin Gautamadasa 1229969, Finn Gerulath 1272832, Grant Rice 1231806
+### Group Members: Emma Bennett (1214633), Simon Fernandes (1211835), Sachin Gautamadasa (1229969), Finn Gerulath (1272832), Grant Rice (1231806)
 
-Our project, Hot and Bothered, investigates the relationship between climate change and the reproductive productivity of Yellow-rumped Warblers across nine Bird Conservation Regions (BCRs) in North America. We specifically examine both year-over-year temperature change and mean breeding-season temperature in relation to reproductive productivity, respectively. Our fingings suggest a positive association between temperature and reproductive productivity in the studied populations.
+### Project Description
+Our project, [Hot and Bothered](Section1-Group3-FinalReport.pdf), investigates the relationship between climate change and the reproductive productivity of Yellow-rumped Warblers across nine Bird Conservation Regions (BCRs) in North America. We specifically examine both year-over-year temperature change and mean breeding-season temperature in relation to reproductive productivity, respectively. Our fingings suggest a positive association between temperature and reproductive productivity in the studied populations.
 
 ### Data Sources: 
 Productivity data: Monitoring Avian Productivity and Survivorship (MAPS) from [The Institute for Bird Populations](https://ibp-maps-data-exploration-tool.org/app/maps).
