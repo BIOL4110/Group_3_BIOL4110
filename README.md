@@ -7,10 +7,12 @@ Our project, [Hot and Bothered](Section1-Group3-FinalReport.pdf), investigates t
 
 ### Data Sources: 
 Productivity data: Monitoring Avian Productivity and Survivorship (MAPS) from [The Institute for Bird Populations](https://ibp-maps-data-exploration-tool.org/app/maps).
+
 Citation: The Institute for Bird Populations. (2023). MAPS Data Exploration Tool: Processed MAPS data.
 Version 1.0. The Institute for Bird Populations. [https://ibp-maps-data-exploration-tool.org](https://ibp-maps-data-exploration-tool.org)
 
 Temperature data: ERA5-Land Monthly Averaged dataset from [Copernicus Climate Change Service (C3S)](https://cds.climate.copernicus.eu/datasets/reanalysis-era5-land-monthly-means?tab=overview).
+
 Citation: Copernicus Climate Change Service. (2019). ERA5-Land monthly averaged data from 1950 to
 present [Data set]. Copernicus Climate Change Service (C3S) Climate Data Store (CDS).
 [https://doi.org/10.24381/CDS.68D2BB30](https://doi.org/10.24381/CDS.68D2BB30)
